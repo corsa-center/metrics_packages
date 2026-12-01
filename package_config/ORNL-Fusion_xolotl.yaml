@@ -1,0 +1,8 @@
+schema: 1
+published: true
+name: "xolotl"
+description: "Spatially dependent cluster dynamics simulator"
+repo_type: github
+repo_url: "https://github.com/ORNL-Fusion/xolotl"
+default_branch: "stable"
+primary_language: "Jupyter Notebook,C++"
