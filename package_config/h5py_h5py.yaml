@@ -1,0 +1,6 @@
+schema: 1
+published: true
+name: "h5py"
+description: "Python interface to HDF5"
+repo_type: github
+repo_url: "https://github.com/h5py/h5py"
