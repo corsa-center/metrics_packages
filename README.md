@@ -3,6 +3,10 @@ Contains the packages for which metrics are being collected
 
 ## Adding a package
 
+Use the dashboard's [Add a Package](https://corsa-center.github.io/dashboard/about/add-package/) form. It opens an "Add a package" issue here with the package file filled in, and the "Add package from issue" workflow checks the file and opens a pull request for a maintainer to review. If the check finds problems, the workflow comments on the issue; editing the issue checks it again. You can also open the issue yourself and write the file by hand, using the schema below.
+
+## Adding a package
+
 Use the dashboard's [Add a Package](https://corsa-center.github.io/dashboard/about/add-package/) form, or add a `package_config/<owner>_<repo>.yaml` file by hand, and open a pull request. The [Check package config](.github/workflows/check-package-config.yml) workflow checks the file against the schema below, makes sure the name and repository aren't already listed, and checks that the repository exists and is public. To run the same checks locally:
 
 ```

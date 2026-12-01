@@ -1,0 +1,83 @@
+# Turns an "Add a package" issue into a pull request, so submitters don't
+# need to fork this repository. The dashboard's "Add a Package" form opens
+# the issue with the package file filled in.
+#
+# The issue's text is untrusted: it reaches the script only through an
+# environment variable, and the script only parses it as YAML. A pull request
+# opened with this workflow's token doesn't start check-package-config.yml,
+# so the script runs that check itself.
+name: Add package from issue
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions: {}
+
+concurrency:
+  group: add-package-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  add:
+    if: github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'add-package')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml
+
+      - name: Write and check the package file
+        id: build
+        continue-on-error: true
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python .github/scripts/package_from_issue.py --report "$RUNNER_TEMP/report.md"
+
+      - name: Open or update the pull request
+        if: steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          FILE: ${{ steps.build.outputs.file }}
+          NAME: ${{ steps.build.outputs.name }}
+        run: |
+          branch="add-package/issue-$ISSUE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- "$FILE"
+          git commit -q -m "Add $NAME" -m "From #$ISSUE."
+          # The branch is rebuilt from main on every edit of the issue.
+          git push -q --force origin "$branch"
+
+          pr=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
+          if [ -z "$pr" ]; then
+            pr=$(gh pr create --base main --head "$branch" --title "Add $NAME" \
+              --body "Closes #$ISSUE. Written from the issue by the \"Add package from issue\" workflow, which ran the package file checks.")
+            action="opened"
+          else
+            action="updated"
+          fi
+          {
+            echo "The package file passed its checks, and I $action $pr to add \`$FILE\`. A maintainer will review it. To change the file, edit this issue."
+            echo
+            cat "$RUNNER_TEMP/report.md"
+          } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/comment.md"
+
+      - name: Report the problems on the issue
+        if: steps.build.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/report.md"
