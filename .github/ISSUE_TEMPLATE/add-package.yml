@@ -1,0 +1,23 @@
+name: Add a package
+description: Add a package to the CORSA dashboard. A workflow checks the file and opens the pull request.
+title: "Add package: "
+labels: ["add-package"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The easiest way to fill this in is the dashboard's
+        [Add a Package](https://corsa-center.github.io/dashboard/about/add-package/) form,
+        which writes the file for you. The file's format is in this repository's README.
+
+        After you submit, a workflow checks the file. If it passes, the workflow opens a pull
+        request and a maintainer reviews it. If not, it comments here with what to fix: edit
+        this issue to fix it, and the workflow checks it again.
+  - type: textarea
+    id: package_file
+    attributes:
+      label: Package file
+      description: The package's YAML file. Everything in it is public.
+      render: yaml
+    validations:
+      required: true
