@@ -1,0 +1,21 @@
+package_config/SCOREC_pcms.yaml
+  s_364807562e0344::t_cdd22981732b4b 14
+package_config/SCOREC_pumi-pic.yaml
+  s_364807562e0344::t_0d88b588c00515 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "17268125d2d505e8948702b486218484690de620",
+  "prompts": {},
+  "sessions": {
+    "s_364807562e0344": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6165f67-06b2-4f0d-9e6d-dcca48b70c00",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
