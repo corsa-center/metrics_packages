@@ -1,0 +1,11 @@
+schema: 1
+published: true
+name: "PyRS"
+description: "Reduction and visualization software for Stress Residual (HB2B)"
+repo_type: github
+repo_url: "https://github.com/neutrons/PyRS"
+default_branch: "next"
+primary_language: "Python"
+
+# Optional fields
+homepage: "https://neutrons-pyrs.readthedocs.io/en/latest/index.html"
