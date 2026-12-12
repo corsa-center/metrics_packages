@@ -2,6 +2,10 @@
 # unique name and repository, and that the repository exists and is public.
 # The dashboard's "Add a Package" form opens these pull requests from the
 # submitter's fork, so this runs on pull_request (read-only token, no secrets).
+#
+# The checker comes from the pull request's base commit, so changing the
+# checker doesn't change the result. This workflow file still comes from the
+# pull request: a change to anything under .github/ needs a maintainer's eye.
 name: Check package config
 
 on:
@@ -21,12 +25,13 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
-      - run: pip install pyyaml
+      - run: pip install --require-hashes -r .github/scripts/requirements.txt
 
       - name: Check changed package files
         if: github.event_name == 'pull_request'
@@ -39,7 +44,8 @@ jobs:
             echo "No package files added or changed."
             exit 0
           fi
-          python .github/scripts/check_package_config.py --online "${files[@]}"
+          git show "$BASE_SHA:.github/scripts/check_package_config.py" > "$RUNNER_TEMP/check_package_config.py"
+          python "$RUNNER_TEMP/check_package_config.py" --online "${files[@]}"
 
       - name: Check all package files
         if: github.event_name == 'workflow_dispatch'

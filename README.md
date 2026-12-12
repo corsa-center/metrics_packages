@@ -3,7 +3,7 @@ Contains the packages for which metrics are being collected
 
 ## Adding a package
 
-Use the dashboard's [Add a Package](https://corsa-center.github.io/dashboard/about/add-package/) form. It opens an "Add a package" issue here with the package file filled in, and the "Add package from issue" workflow checks the file and opens a pull request for a maintainer to review. If the check finds problems, the workflow comments on the issue; editing the issue checks it again. You can also open the issue yourself and write the file by hand, using the schema below.
+Use the dashboard's [Add a Package](https://corsa-center.github.io/dashboard/about/add-package/) form. It opens an "Add a package" issue here with the package file filled in, and the "Add package from issue" workflow checks the file and opens a pull request for a maintainer to review. If the check finds problems, the workflow comments on the issue; editing the issue checks it again. Once the pull request is open, edits to the issue no longer change it, so what a maintainer reviews is what gets merged: to change the file then, comment on the pull request. A new file from an issue may only use keys the metrics collector reads (the schema below, plus `spack_package` and `collectors`), and no package file may use YAML anchors or aliases. You can also open the issue yourself and write the file by hand, using the schema below.
 
 ## Adding a package
 

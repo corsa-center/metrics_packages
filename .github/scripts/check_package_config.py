@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Check package_config/*.yaml files against the schema in README.md.
 
-    check_package_config.py [--online] [FILE ...]
+    check_package_config.py [--online] [--strict] [FILE ...]
 
 With no FILE, every file in package_config/ is checked. --online also checks
 that each checked file's repository exists and is public. Name and repo_url
 uniqueness is always checked against every file in package_config/.
 
 Problems that stop the metrics collector from using a file are errors (exit
-status 1). Keys the schema doesn't list are only warnings, because the
-collector reads some that the README doesn't document yet.
+status 1), and so are YAML anchors and aliases: the collector copies a file's
+keys into its output, where an alias would be written out in full, so a few
+lines of nested aliases could exhaust its memory. Keys the schema doesn't list
+are only warnings, because the collector reads some that the README doesn't
+document yet; --strict makes them errors, for new files from issues.
 
 On GitHub Actions each problem is also printed as an annotation on its file.
 """
@@ -47,9 +50,12 @@ class Report:
         self.errors = 0
 
     def _emit(self, level, path, message):
-        print(f"{path}: {level}: {message}")
+        # On Actions only the escaped annotation: a message's own lines,
+        # printed as they are, could be read as workflow commands.
         if IN_ACTIONS:
-            print(f"::{level} file={path}::{message}")
+            print(f"::{level} file={_command_escape(path, True)}::{_command_escape(message)}")
+        else:
+            print(f"{path}: {level}: {message}")
 
     def error(self, path, message):
         self.errors += 1
@@ -57,6 +63,15 @@ class Report:
 
     def warning(self, path, message):
         self._emit("warning", path, message)
+
+
+def _command_escape(value, is_property=False):
+    """value escaped for a workflow command, so a newline in it (a YAML
+    error quotes the file's lines) can't start a command of its own."""
+    value = str(value).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    if is_property:
+        value = value.replace(":", "%3A").replace(",", "%2C")
+    return value
 
 
 def is_http_url(value):
@@ -87,9 +102,22 @@ def expected_file_name(repo_url):
     return f"{parts[-2]}_{parts[-1]}"
 
 
+def uses_aliases(text):
+    """Whether the YAML has an anchor or alias. Read as parser events, so
+    nothing is expanded to find out."""
+    return any(
+        isinstance(event, yaml.AliasEvent) or getattr(event, "anchor", None)
+        for event in yaml.parse(text, Loader=yaml.SafeLoader)
+    )
+
+
 def load(path, report):
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        if uses_aliases(text):
+            report.error(path, "must not use YAML anchors or aliases (&name, *name): write each value out")
+            return None
+        data = yaml.safe_load(text)
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as e:
         report.error(path, f"could not read it as YAML: {e}")
         return None
@@ -108,7 +136,7 @@ def read_quietly(path):
     return data if isinstance(data, dict) else {}
 
 
-def check_fields(path, data, report):
+def check_fields(path, data, report, strict=False):
     if data.get("schema") != SCHEMA_VERSION:
         report.error(path, f"schema must be {SCHEMA_VERSION}, not {data.get('schema')!r}")
 
@@ -167,8 +195,14 @@ def check_fields(path, data, report):
     if "collectors" in data and not isinstance(data["collectors"], dict):
         report.error(path, "collectors must be a mapping")
 
-    unknown = sorted(set(data) - KNOWN_KEYS)
-    if unknown:
+    not_strings = [key for key in data if not isinstance(key, str)]
+    if not_strings:
+        report.error(path, f"keys must be strings, not {', '.join(repr(k) for k in not_strings)}")
+
+    unknown = sorted(repr(key) for key in data if isinstance(key, str) and key not in KNOWN_KEYS)
+    if unknown and strict:
+        report.error(path, f"key(s) not in the schema: {', '.join(unknown)}")
+    elif unknown:
         report.warning(path, f"key(s) not in the schema, so a misspelling would be ignored: {', '.join(unknown)}")
 
 
@@ -213,6 +247,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--online", action="store_true", help="also check that each repository exists and is public")
+    parser.add_argument("--strict", action="store_true", help="make keys the schema doesn't list errors, not warnings")
     args = parser.parse_args()
 
     report = Report()
@@ -228,7 +263,7 @@ def main():
         if data is None:
             continue
         checked[path] = data
-        check_fields(path, data, report)
+        check_fields(path, data, report, args.strict)
         if args.online:
             check_repository(path, data, report)
 

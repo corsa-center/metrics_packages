@@ -12,7 +12,8 @@ body:
 
         After you submit, a workflow checks the file. If it passes, the workflow opens a pull
         request and a maintainer reviews it. If not, it comments here with what to fix: edit
-        this issue to fix it, and the workflow checks it again.
+        this issue to fix it, and the workflow checks it again. Once the pull request is open, edits
+        here no longer change it: comment on the pull request instead.
   - type: textarea
     id: package_file
     attributes:

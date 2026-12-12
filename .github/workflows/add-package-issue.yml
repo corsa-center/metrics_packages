@@ -2,10 +2,14 @@
 # need to fork this repository. The dashboard's "Add a Package" form opens
 # the issue with the package file filled in.
 #
-# The issue's text is untrusted: it reaches the script only through an
-# environment variable, and the script only parses it as YAML. A pull request
-# opened with this workflow's token doesn't start check-package-config.yml,
-# so the script runs that check itself.
+# The issue's text is untrusted. The check job reads it with a read-only
+# token and only parses it as YAML. The publish job, whose token can write,
+# gets the checked file from the check job and runs nothing from the issue.
+# A pull request opened with this workflow's token doesn't start
+# check-package-config.yml, so the check job runs that check itself.
+#
+# Edits to the issue are checked again until the pull request is open. After
+# that they don't change it, so what a maintainer reviewed is what is merged.
 name: Add package from issue
 
 on:
@@ -19,21 +23,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  add:
-    if: github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'add-package')
+  check:
+    # An edit that leaves the body alone (a new title) changes nothing.
+    if: >-
+      github.event.issue.state == 'open'
+      && contains(github.event.issue.labels.*.name, 'add-package')
+      && (github.event.action == 'opened' || github.event.changes.body != null)
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+      contents: read
+    outputs:
+      passed: ${{ steps.build.outcome == 'success' }}
+      file: ${{ steps.build.outputs.file }}
+      name: ${{ steps.build.outputs.name }}
+      content: ${{ steps.encode.outputs.content }}
+      report: ${{ steps.encode.outputs.report }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
-      - run: pip install pyyaml
+      - run: pip install --require-hashes -r .github/scripts/requirements.txt
 
       - name: Write and check the package file
         id: build
@@ -43,41 +57,88 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python .github/scripts/package_from_issue.py --report "$RUNNER_TEMP/report.md"
 
-      - name: Open or update the pull request
-        if: steps.build.outcome == 'success'
+      # Base64, so the publish job gets the text exactly, whatever it holds.
+      - name: Pass the file and the report on
+        id: encode
+        if: always()
         env:
-          GH_TOKEN: ${{ github.token }}
-          ISSUE: ${{ github.event.issue.number }}
           FILE: ${{ steps.build.outputs.file }}
-          NAME: ${{ steps.build.outputs.name }}
         run: |
-          branch="add-package/issue-$ISSUE"
+          touch "$RUNNER_TEMP/report.md"
+          echo "report=$(base64 -w0 "$RUNNER_TEMP/report.md")" >> "$GITHUB_OUTPUT"
+          if [ -n "$FILE" ] && [ -f "$FILE" ]; then
+            echo "content=$(base64 -w0 "$FILE")" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: check
+    if: needs.check.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+      BRANCH: add-package/issue-${{ github.event.issue.number }}
+    steps:
+      # Only this repository's branch: a fork's pull request can have the
+      # same branch name.
+      - name: Leave an open pull request as it is
+        id: open
+        run: |
+          pr=$(gh pr list --head "$BRANCH" --state open --json url,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)][0].url // empty')
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          if [ -n "$pr" ]; then
+            gh issue comment "$ISSUE" --body "$pr is already open, so this edit doesn't change it: a maintainer may have reviewed it already. To change the package file, comment on $pr."
+          fi
+
+      - name: Report the problems on the issue
+        if: steps.open.outputs.pr == '' && needs.check.outputs.passed != 'true'
+        env:
+          REPORT: ${{ needs.check.outputs.report }}
+        run: |
+          base64 -d <<< "$REPORT" > "$RUNNER_TEMP/report.md"
+          if [ ! -s "$RUNNER_TEMP/report.md" ]; then
+            echo "The check stopped without saying why. A maintainer will look at the workflow run." > "$RUNNER_TEMP/report.md"
+          fi
+          gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/report.md"
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: steps.open.outputs.pr == '' && needs.check.outputs.passed == 'true'
+
+      - name: Open the pull request
+        if: steps.open.outputs.pr == '' && needs.check.outputs.passed == 'true'
+        env:
+          FILE: ${{ needs.check.outputs.file }}
+          NAME: ${{ needs.check.outputs.name }}
+          CONTENT: ${{ needs.check.outputs.content }}
+          REPORT: ${{ needs.check.outputs.report }}
+        run: |
+          # The check job named the file; the job that can write checks it too.
+          if ! [[ "$FILE" =~ ^package_config/[A-Za-z0-9][A-Za-z0-9._-]*\.yaml$ ]] || [ -e "$FILE" ]; then
+            echo "::error::Unexpected package file path from the check job"
+            exit 1
+          fi
+          base64 -d <<< "$CONTENT" > "$FILE"
+          base64 -d <<< "$REPORT" > "$RUNNER_TEMP/report.md"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$branch"
+          git switch -c "$BRANCH"
           git add -- "$FILE"
           git commit -q -m "Add $NAME" -m "From #$ISSUE."
-          # The branch is rebuilt from main on every edit of the issue.
-          git push -q --force origin "$branch"
+          # No pull request is open from the branch, so it is rebuilt from main.
+          git push -q --force origin "$BRANCH"
 
-          pr=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
-          if [ -z "$pr" ]; then
-            pr=$(gh pr create --base main --head "$branch" --title "Add $NAME" \
-              --body "Closes #$ISSUE. Written from the issue by the \"Add package from issue\" workflow, which ran the package file checks.")
-            action="opened"
-          else
-            action="updated"
-          fi
+          pr=$(gh pr create --base main --head "$BRANCH" --title "Add ${NAME:0:200}" \
+            --body "Closes #$ISSUE. Written from the issue by the \"Add package from issue\" workflow, which ran the package file checks.")
           {
-            echo "The package file passed its checks, and I $action $pr to add \`$FILE\`. A maintainer will review it. To change the file, edit this issue."
+            echo "The package file passed its checks, and I opened $pr to add \`$FILE\`. A maintainer will review it. Edits to this issue won't change it now: to change the file, comment on $pr."
             echo
             cat "$RUNNER_TEMP/report.md"
           } > "$RUNNER_TEMP/comment.md"
           gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/comment.md"
-
-      - name: Report the problems on the issue
-        if: steps.build.outcome == 'failure'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ISSUE: ${{ github.event.issue.number }}
-        run: gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/report.md"
