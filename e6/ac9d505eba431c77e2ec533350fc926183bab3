@@ -1,0 +1,19 @@
+.github/scripts/package_from_issue.py
+  s_0bed9899e84a58::t_0888863b7519f9 9-11,19-21,46-54,66,80,123,127,133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e6ac9d505eba431c77e2ec533350fc926183bab3",
+  "prompts": {},
+  "sessions": {
+    "s_0bed9899e84a58": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a0e19343-ef3d-4220-92ad-601fdadcc82a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
