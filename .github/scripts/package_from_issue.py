@@ -6,9 +6,9 @@
 Reads the issue's body from the ISSUE_BODY environment variable, takes the
 YAML from its "Package file" field, and writes it to
 package_config/<owner>_<repo>.yaml. Then it runs check_package_config.py
---online on that file, as the pull request check would: a pull request that
-a workflow opens doesn't start other workflows, so that check wouldn't run
-on it.
+--online --strict on that file: the pull request check, and stricter about
+keys the schema doesn't list. A pull request that a workflow opens doesn't
+start other workflows, so that check wouldn't run on it.
 
 REPORT.md gets the problems found, or the warnings, in Markdown for a comment
 on the issue. On GitHub Actions the file's path and the package's name are
@@ -16,7 +16,9 @@ written to the step's outputs. Exit status 1 means the file wasn't written or
 didn't pass.
 
 The issue's body is untrusted: it's only parsed as YAML (safely), and the
-file name comes from the repository URL, limited to safe characters.
+file name comes from the repository URL, limited to safe characters. The
+messages quote it, so the report puts them in code blocks, where an @mention
+doesn't notify anyone and a link isn't one.
 """
 
 import argparse
@@ -41,6 +43,15 @@ class Failure(Exception):
     pass
 
 
+def fenced(text):
+    """text as a Markdown code block, fenced with more backticks than any
+    run of them in text, so text can't close it."""
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    fence = "`" * max(3, longest + 1)
+    body = text.rstrip("\n")
+    return f"{fence}text\n{body}\n{fence}\n"
+
+
 def package_yaml(body):
     match = YAML_BLOCK.search(body.replace("\r\n", "\n").replace("\r", "\n"))
     if not match or not match.group(1).strip():
@@ -52,7 +63,7 @@ def file_for(text):
     try:
         data = yaml.safe_load(text)
     except yaml.YAMLError as e:
-        raise Failure(f"The package file isn't valid YAML:\n\n```\n{e}\n```")
+        raise Failure(f"The package file isn't valid YAML:\n\n{fenced(str(e))}")
     if not isinstance(data, dict):
         raise Failure("The package file must be a YAML mapping of keys to values.")
     repo_url = data.get("repo_url")
@@ -66,7 +77,7 @@ def file_for(text):
 def check(path):
     """check_package_config.py's messages for this file, and whether it passed."""
     result = subprocess.run(
-        [sys.executable, str(CHECK_SCRIPT), "--online", str(path)],
+        [sys.executable, str(CHECK_SCRIPT), "--online", "--strict", str(path)],
         capture_output=True,
         text=True,
         env={**os.environ, "GITHUB_ACTIONS": "false"},  # no annotations in the comment
@@ -109,17 +120,17 @@ def main():
         print(e)
         return 1
 
-    listed = "".join(f"- {m}\n" for m in messages)
+    listed = "".join(f"- {m}\n" for m in messages) or "- The check stopped without saying why. A maintainer will look at the workflow run.\n"
     if not passed:
         path.unlink()
         args.report.write_text(
-            f"`{path}` has problems:\n\n{listed}\nEdit this issue to fix them, and I'll check it again.\n",
+            f"`{path}` has problems:\n\n{fenced(listed)}\nEdit this issue to fix them, and I'll check it again.\n",
             encoding="utf-8",
         )
         print(listed)
         return 1
 
-    args.report.write_text(f"Warnings, which don't stop it being added:\n\n{listed}" if messages else "", encoding="utf-8")
+    args.report.write_text(f"Warnings, which don't stop it being added:\n\n{fenced(listed)}" if messages else "", encoding="utf-8")
     set_outputs(file=path, name=name)
     print(f"{path} passed")
     return 0
