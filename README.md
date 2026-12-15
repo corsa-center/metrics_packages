@@ -17,8 +17,7 @@ python3 .github/scripts/check_package_config.py --online package_config/<owner>_
 
 ```
 schema: 1
-published: true|false # optional
-password_sha256: string # optional sha256 encoded password used if published is false
+published: true|false # optional, default true; when false, the package is hidden from the catalog by default and its metrics are only shown to someone with the package's password
 name: string # required, displayed on dashboard
 description: string # optional, if provided will override repository description
 repo_type: github|gitlab # required
