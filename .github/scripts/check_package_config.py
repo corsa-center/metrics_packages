@@ -37,7 +37,7 @@ URL_FIELDS = ("cdash", "documentation", "homepage")
 STRING_FIELDS = ("description", "default_branch", "primary_language", "spack_package")
 # Keys the collector reads (corsa-center/metrics); anything else is a warning.
 KNOWN_KEYS = {
-    "schema", "published", "password_sha256", "name", "description",
+    "schema", "published", "name", "description",
     "repo_type", "repo_url", "default_branch", "cdash", "documentation",
     "homepage", "primary_language", "spack_repo", "spack_package",
     "overrides", "collectors",
@@ -166,6 +166,11 @@ def check_fields(path, data, report, strict=False):
     published = data.get("published", True)
     if not isinstance(published, bool):
         report.error(path, f"published must be true or false, not {published!r}")
+
+    # Unpublished packages' metrics are no longer published, so there's
+    # nothing for a password to protect, and this repository is public.
+    if "password_sha256" in data:
+        report.error(path, "password_sha256 is no longer used: remove it")
 
     for key in URL_FIELDS:
         if key in data and not is_http_url(data[key]):
