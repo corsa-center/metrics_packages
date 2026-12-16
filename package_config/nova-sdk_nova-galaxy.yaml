@@ -1,0 +1,11 @@
+schema: 1
+published: true
+name: "nova-galaxy"
+description: "The nova-galaxy library provides an abstract API for accessing Galaxy services"
+repo_type: github
+repo_url: "https://github.com/nova-sdk/nova-galaxy"
+default_branch: "main"
+primary_language: "Python"
+
+# Optional fields
+homepage: "https://nova-application-development.readthedocs.io/projects/nova-galaxy/en/latest/"
