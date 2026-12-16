@@ -1,0 +1,8 @@
+schema: 1
+published: true
+name: "nova-dashboard"
+description: "A dashboard for launching interactive tools from Galaxy"
+repo_type: github
+repo_url: "https://github.com/nova-sdk/nova-dashboard"
+default_branch: "main"
+primary_language: "Python"
