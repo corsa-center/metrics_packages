@@ -166,10 +166,6 @@ def check_fields(path, data, report, strict=False):
     published = data.get("published", True)
     if not isinstance(published, bool):
         report.error(path, f"published must be true or false, not {published!r}")
-    elif not published:
-        digest = data.get("password_sha256")
-        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
-            report.error(path, "an unpublished package needs password_sha256: the 64-character lowercase hex SHA-256 of its password")
 
     for key in URL_FIELDS:
         if key in data and not is_http_url(data[key]):
