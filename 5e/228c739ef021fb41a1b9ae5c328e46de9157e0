@@ -1,0 +1,28 @@
+.github/scripts/preview_key_from_issue.py
+  s_faa3d5fee9f692::t_4d9ff55a05c3f0 1-204
+  s_faa3d5fee9f692::t_10c3783ec20f34 205-212
+.github/ISSUE_TEMPLATE/change-preview-password.yml
+  s_faa3d5fee9f692::t_67a95fa1a1026f 1-25
+.github/scripts/check_package_config.py
+  s_faa3d5fee9f692::t_068941fdcffd26 21-22,45,47-48,109-135,202-209
+.github/workflows/change-preview-password-issue.yml
+  s_faa3d5fee9f692::t_4ee834cd299366 1-150
+README.md
+  s_faa3d5fee9f692::t_74af03625f0139 16-19,24-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5e228c739ef021fb41a1b9ae5c328e46de9157e0",
+  "prompts": {},
+  "sessions": {
+    "s_faa3d5fee9f692": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58e5a239-1b2f-4c17-b791-2088cfb0d045",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
