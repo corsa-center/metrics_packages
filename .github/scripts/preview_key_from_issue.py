@@ -130,10 +130,9 @@ def changed_file(path, key):
 
 
 def check(path):
-    """check_package_config.py's messages for this file, and whether it passed.
-    Not --strict: keys the file had before aren't this change's to fix."""
+    """check_package_config.py's messages for this file, and whether it passed."""
     result = subprocess.run(
-        [sys.executable, str(CHECK_SCRIPT), str(path)],
+        [sys.executable, str(CHECK_SCRIPT), "--strict", str(path)],
         capture_output=True,
         text=True,
         env={**os.environ, "GITHUB_ACTIONS": "false"},

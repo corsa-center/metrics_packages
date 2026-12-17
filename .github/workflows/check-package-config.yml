@@ -45,8 +45,8 @@ jobs:
             exit 0
           fi
           git show "$BASE_SHA:.github/scripts/check_package_config.py" > "$RUNNER_TEMP/check_package_config.py"
-          python "$RUNNER_TEMP/check_package_config.py" --online "${files[@]}"
+          python "$RUNNER_TEMP/check_package_config.py" --online --strict "${files[@]}"
 
       - name: Check all package files
         if: github.event_name == 'workflow_dispatch'
-        run: python .github/scripts/check_package_config.py
+        run: python .github/scripts/check_package_config.py --strict
