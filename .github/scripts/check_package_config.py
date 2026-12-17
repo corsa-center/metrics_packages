@@ -198,9 +198,6 @@ def check_fields(path, data, report, strict=False):
     if not isinstance(published, bool):
         report.error(path, f"published must be true or false, not {published!r}")
 
-    if "password_sha256" in data:
-        report.error(path, "password_sha256 is no longer used: remove it, and set a preview_key with the dashboard's form")
-
     if "preview_key" in data:
         problem = preview_key_problem(data["preview_key"])
         if problem:

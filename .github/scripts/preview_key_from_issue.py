@@ -6,8 +6,7 @@
 Reads the issue's body from the ISSUE_BODY environment variable and takes the
 YAML from its "Change" field: the package's repo_url and its new preview_key,
 as the dashboard's form writes them. Finds the package file that lists that
-repo_url, replaces its preview_key (and drops a leftover password_sha256),
-and runs check_package_config.py on it.
+repo_url, replaces its preview_key, and runs check_package_config.py on it.
 
 Only preview_key changes: the file is edited as text, so its comments and
 layout stay, then read back to make sure every other key is as it was.
@@ -104,7 +103,7 @@ def preview_key_lines(key):
 
 def with_preview_key(text, key):
     """text with key as its preview_key, after the published: line if there is one."""
-    text = without_keys(text, {"preview_key", "password_sha256"})
+    text = without_keys(text, {"preview_key"})
     lines = text.splitlines(keepends=True)
     if lines and not lines[-1].endswith("\n"):
         lines[-1] += "\n"
@@ -124,7 +123,7 @@ def changed_file(path, key):
         raise Failure(f"`{path}` already has this preview key, so there's nothing to change.")
     new_text = with_preview_key(old_text, key)
     new = yaml.safe_load(new_text)
-    expected = {k: v for k, v in old.items() if k not in ("preview_key", "password_sha256")}
+    expected = {k: v for k, v in old.items() if k != "preview_key"}
     if not isinstance(new, dict) or {k: v for k, v in new.items() if k != "preview_key"} != expected or new.get("preview_key") != key:
         raise Failure(f"I couldn't change only the preview key in `{path}`. A maintainer will need to change it by hand.")
     return new_text, old.get("name")
