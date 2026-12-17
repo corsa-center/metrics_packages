@@ -18,6 +18,8 @@ On GitHub Actions each problem is also printed as an annotation on its file.
 """
 
 import argparse
+import base64
+import binascii
 import json
 import os
 import re
@@ -37,11 +39,13 @@ URL_FIELDS = ("cdash", "documentation", "homepage")
 STRING_FIELDS = ("description", "default_branch", "primary_language", "spack_package")
 # Keys the collector reads (corsa-center/metrics); anything else is a warning.
 KNOWN_KEYS = {
-    "schema", "published", "password_sha256", "name", "description",
+    "schema", "published", "name", "description",
     "repo_type", "repo_url", "default_branch", "cdash", "documentation",
     "homepage", "primary_language", "spack_repo", "spack_package",
-    "overrides", "collectors",
+    "overrides", "collectors", "preview_key",
 }
+PREVIEW_KEY_FIELDS = {"x25519", "salt", "iterations"}
+BASE64URL = re.compile(r"[A-Za-z0-9_-]+")
 IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
 
 
@@ -100,6 +104,33 @@ def expected_file_name(repo_url):
     if len(parts) < 2:
         return None
     return f"{parts[-2]}_{parts[-1]}"
+
+
+def base64url_length(value):
+    """How many bytes an unpadded base64url string decodes to, or None."""
+    if not isinstance(value, str) or not BASE64URL.fullmatch(value):
+        return None
+    try:
+        return len(base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)))
+    except (binascii.Error, ValueError):
+        return None
+
+
+def preview_key_problem(key):
+    """What's wrong with a preview_key, or None. The dashboard's add-package
+    form writes it from the package's preview password; the dashboard's build
+    encrypts the package's metrics to it (js/preview-key.js there)."""
+    if not isinstance(key, dict) or set(key) != PREVIEW_KEY_FIELDS:
+        return "preview_key must have exactly x25519, salt and iterations: copy it from the dashboard's form"
+    if base64url_length(key["x25519"]) != 32:
+        return "preview_key.x25519 must be a 32-byte public key in base64url"
+    salt_length = base64url_length(key["salt"])
+    if salt_length is None or salt_length < 16:
+        return "preview_key.salt must be at least 16 bytes in base64url"
+    iterations = key["iterations"]
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or not 100_000 <= iterations <= 10_000_000:
+        return "preview_key.iterations must be a whole number from 100000 to 10000000"
+    return None
 
 
 def uses_aliases(text):
@@ -166,6 +197,16 @@ def check_fields(path, data, report, strict=False):
     published = data.get("published", True)
     if not isinstance(published, bool):
         report.error(path, f"published must be true or false, not {published!r}")
+
+    if "password_sha256" in data:
+        report.error(path, "password_sha256 is no longer used: remove it, and set a preview_key with the dashboard's form")
+
+    if "preview_key" in data:
+        problem = preview_key_problem(data["preview_key"])
+        if problem:
+            report.error(path, problem)
+        elif published:
+            report.warning(path, "preview_key is only used while published is false")
 
     for key in URL_FIELDS:
         if key in data and not is_http_url(data[key]):

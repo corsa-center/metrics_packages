@@ -13,11 +13,19 @@ Use the dashboard's [Add a Package](https://corsa-center.github.io/dashboard/abo
 python3 .github/scripts/check_package_config.py --online package_config/<owner>_<repo>.yaml
 ```
 
+## Changing a preview password
+
+An unpublished package's metrics are encrypted to its `preview_key`, so only someone with the preview password can read them; without a `preview_key` they aren't shown at all. To set a new password, use the "Change preview password" form at the bottom of the dashboard's [Add a Package](https://corsa-center.github.io/dashboard/about/add-package/) page. It opens a "Change preview password" issue here, and the "Change preview password from issue" workflow opens a pull request that replaces only the package file's `preview_key`, and mentions whoever added the package. A maintainer merges it once that person, or someone else who looks after the package, agrees. The new password works after the package's metrics are next collected.
+
 ## Schema
 
 ```
 schema: 1
-published: true|false # optional, default true; when false, the package is hidden from the catalog by default and its metrics are only shown to someone with the package's password
+published: true|false # optional, default true; when false, the package is hidden from the catalog by default and its metrics are only shown to someone with the package's preview password
+preview_key: # optional, only used when published is false; written by the dashboard's form from the preview password, which isn't stored anywhere
+  x25519: string # public key, base64url
+  salt: string # base64url
+  iterations: integer
 name: string # required, displayed on dashboard
 description: string # optional, if provided will override repository description
 repo_type: github|gitlab # required
