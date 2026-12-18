@@ -23,3 +23,12 @@ overrides:
   ecosystem/institutional_support:
     NIH R50 Award Integration: "N/A"
     RSE Position Detection: "N/A"
+    Career Development Indicators: "N/A"
+    Institutional Policy Analysis: "N/A"
+  quality/usability:
+    Accessibility Feature Detection: "N/A"
+    Usage Analytics Integration: "N/A"
+  quality/performance:
+    Performance Portability Assessment: "N/A"
+  quality/supply_chain:
+    Dependency Freshness: "N/A"
