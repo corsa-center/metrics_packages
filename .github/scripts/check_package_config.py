@@ -11,8 +11,7 @@ Problems that stop the metrics collector from using a file are errors (exit
 status 1), and so are YAML anchors and aliases: the collector copies a file's
 keys into its output, where an alias would be written out in full, so a few
 lines of nested aliases could exhaust its memory. Keys the schema doesn't list
-are only warnings, because the collector reads some that the README doesn't
-document yet; --strict makes them errors, for new files from issues.
+are warnings, or errors with --strict, which every check on GitHub uses.
 
 On GitHub Actions each problem is also printed as an annotation on its file.
 """
@@ -197,9 +196,6 @@ def check_fields(path, data, report, strict=False):
     published = data.get("published", True)
     if not isinstance(published, bool):
         report.error(path, f"published must be true or false, not {published!r}")
-
-    if "password_sha256" in data:
-        report.error(path, "password_sha256 is no longer used: remove it, and set a preview_key with the dashboard's form")
 
     if "preview_key" in data:
         problem = preview_key_problem(data["preview_key"])
