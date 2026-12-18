@@ -9,3 +9,5 @@ primary_language: "LLVM"
 
 # Optional fields
 homepage: "http://llvm.org"
+dois:
+  - "10.1109/CGO.2004.1281665"  # LLVM: A compilation framework for lifelong program analysis & transformation (CGO 2004)

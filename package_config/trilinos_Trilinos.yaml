@@ -10,3 +10,6 @@ primary_language: "C++"
 # Optional fields
 cdash: "https://trilinos-cdash.sandia.gov/index.php?project=Trilinos"
 homepage: "https://trilinos.org/"
+dois:
+  - "10.1145/1089014.1089021"  # An overview of the Trilinos project (ACM TOMS 2005)
+  - "10.1155/2012/408130"  # A new overview of the Trilinos project (Scientific Programming 2012)
