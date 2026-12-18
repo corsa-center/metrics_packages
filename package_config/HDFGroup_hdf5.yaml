@@ -12,6 +12,8 @@ primary_language: C
 cdash: "https://my.cdash.org/index.php?project=HDF5"
 documentation: "https://support.hdfgroup.org/documentation/"
 homepage: "https://www.hdfgroup.org"
+dois:
+  - "10.1145/1966895.1966900"  # An overview of the HDF5 technology suite and its applications (AD 2011)
 
 # Per-metric overrides for sub-metrics that are N/A or have known fixed values.
 # Keys are metric paths (see METRICS_CATALOG.md in corsa-center/metrics), then the

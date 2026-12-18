@@ -9,3 +9,6 @@ primary_language: "C++"
 
 # Optional fields
 homepage: "https://upcxx.lbl.gov"
+dois:
+  - "10.1109/IPDPS.2019.00104"  # UPC++: A high-performance communication framework for asynchronous computation (IPDPS 2019)
+  - "10.1109/IPDPS.2014.115"  # UPC++: A PGAS extension for C++ (IPDPS 2014)
