@@ -35,6 +35,9 @@ cdash: string # optional, url of cdash dashboard if available
 documentation: string # optional, defaults to repo_url
 homepage: string # optional
 primary_language: string # optional, overrides repository metadata
+doi: string # optional, the software's own DOI (its Zenodo record, say), bare (10.xxxx/...) or as a https://doi.org/ URL
+dois: # optional, papers to credit the software with when they aren't declared in the repository (CITATION.cff); formal citations count the works citing any of them; at most 10
+  - string
 spack_repo: string # optional, git URL of the Spack package repository holding this package's recipe, when it is not in Spack's builtin repository (a list is also accepted)
 
 # Per-metric overrides for sub-metrics that are N/A or have known fixed values.

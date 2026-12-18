@@ -41,8 +41,11 @@ KNOWN_KEYS = {
     "schema", "published", "name", "description",
     "repo_type", "repo_url", "default_branch", "cdash", "documentation",
     "homepage", "primary_language", "spack_repo", "spack_package",
-    "overrides", "collectors", "preview_key",
+    "overrides", "collectors", "preview_key", "doi", "dois",
 }
+# A DOI, bare or as a doi.org URL: what the citation collector reads.
+DOI = re.compile(r"(?:https://(?:dx\.)?doi\.org/)?10\.\d{4,9}/\S+")
+MAX_DOIS = 10
 PREVIEW_KEY_FIELDS = {"x25519", "salt", "iterations"}
 BASE64URL = re.compile(r"[A-Za-z0-9_-]+")
 IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
@@ -211,6 +214,18 @@ def check_fields(path, data, report, strict=False):
     for key in STRING_FIELDS:
         if key in data and not isinstance(data[key], str):
             report.error(path, f"{key} must be a string")
+
+    if "doi" in data and not (isinstance(data["doi"], str) and DOI.fullmatch(data["doi"].strip())):
+        report.error(path, "doi must be a DOI (10.xxxx/...) or a https://doi.org/ URL")
+
+    if "dois" in data:
+        dois = data["dois"]
+        if not isinstance(dois, list) or not dois or not all(
+            isinstance(d, str) and DOI.fullmatch(d.strip()) for d in dois
+        ):
+            report.error(path, "dois must be a list of DOIs (10.xxxx/...) or https://doi.org/ URLs")
+        elif len(dois) > MAX_DOIS:
+            report.error(path, f"dois lists {len(dois)} DOIs; the collector uses at most {MAX_DOIS}")
 
     if "spack_repo" in data:
         repos = data["spack_repo"] if isinstance(data["spack_repo"], list) else [data["spack_repo"]]
