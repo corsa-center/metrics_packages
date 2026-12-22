@@ -9,3 +9,6 @@ primary_language: "C++"
 
 # Optional fields
 homepage: "https://gitlab.kitware.com/vtk/vtk"
+dois:
+  - "10.1109/VISUAL.1996.567752"  # The design and implementation of an object-oriented toolkit for 3D graphics and visualization (IEEE Visualization 1996)
+  - "10.1016/B978-012387582-2/50003-4"  # The Visualization Toolkit chapter, The Visualization Handbook (2005)
