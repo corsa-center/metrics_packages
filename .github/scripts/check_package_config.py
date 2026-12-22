@@ -35,14 +35,18 @@ SCHEMA_VERSION = 1
 REQUIRED = ("name", "repo_type", "repo_url")
 REPO_TYPES = ("github", "gitlab")
 URL_FIELDS = ("cdash", "documentation", "homepage")
-STRING_FIELDS = ("description", "default_branch", "primary_language", "spack_package")
+STRING_FIELDS = ("description", "default_branch", "primary_language", "spack_package", "pypi_package")
 # Keys the collector reads (corsa-center/metrics); anything else is a warning.
 KNOWN_KEYS = {
     "schema", "published", "name", "description",
     "repo_type", "repo_url", "default_branch", "cdash", "documentation",
     "homepage", "primary_language", "spack_repo", "spack_package",
     "overrides", "collectors", "preview_key", "doi", "dois",
+    "pypi_package", "related_repositories", "mention_context", "indicators",
 }
+# An owner/repo pair, as related_repositories lists them.
+OWNER_REPO = re.compile(r"[\w.-]+/[\w.-]+")
+INDICATOR_KEYS = {"section", "label", "value", "url"}
 # A DOI, bare or as a doi.org URL: what the citation collector reads.
 DOI = re.compile(r"(?:https://(?:dx\.)?doi\.org/)?10\.\d{4,9}/\S+")
 MAX_DOIS = 10
@@ -240,6 +244,24 @@ def check_fields(path, data, report, strict=False):
         ):
             report.error(path, 'overrides must map metric paths to {sub-metric label: "N/A" or a string}')
 
+    if "mention_context" in data:
+        terms = data["mention_context"]
+        if not isinstance(terms, list) or not terms or not all(
+            isinstance(t, str) and t.strip() for t in terms
+        ):
+            report.error(path, "mention_context must be a list of terms (strings)")
+
+    if "related_repositories" in data:
+        related = data["related_repositories"]
+        if not isinstance(related, list) or not all(
+            isinstance(r, str) and OWNER_REPO.fullmatch(r.strip()) for r in related
+        ):
+            report.error(path, "related_repositories must be a list of owner/repo entries")
+
+    if "indicators" in data:
+        for problem in indicator_problems(data["indicators"]):
+            report.error(path, problem)
+
     if "collectors" in data and not isinstance(data["collectors"], dict):
         report.error(path, "collectors must be a mapping")
 
@@ -252,6 +274,32 @@ def check_fields(path, data, report, strict=False):
         report.error(path, f"key(s) not in the schema: {', '.join(unknown)}")
     elif unknown:
         report.warning(path, f"key(s) not in the schema, so a misspelling would be ignored: {', '.join(unknown)}")
+
+
+def indicator_problems(indicators):
+    """What's wrong with an indicators list, as the collector reads it: each
+    entry a mapping with a metric path as section, a label and a value, and
+    optionally an http(s) url."""
+    if not isinstance(indicators, list) or not indicators:
+        return ["indicators must be a list of {section, label, value, url} entries"]
+    problems = []
+    for i, entry in enumerate(indicators):
+        if not isinstance(entry, dict):
+            problems.append(f"indicators[{i}] must be a mapping")
+            continue
+        extra = sorted(repr(k) for k in entry if k not in INDICATOR_KEYS)
+        if extra:
+            problems.append(f"indicators[{i}] has key(s) not in the schema: {', '.join(extra)}")
+        section, label, value, url = (entry.get(k) for k in ("section", "label", "value", "url"))
+        if not (isinstance(section, str) and re.fullmatch(r"[a-z_]+/[a-z_]+", section.strip())):
+            problems.append(f"indicators[{i}].section must be a metric path, such as quality/performance")
+        if not (isinstance(label, str) and label.strip()):
+            problems.append(f"indicators[{i}].label is required and must be a string")
+        if isinstance(value, bool) or not (isinstance(value, (str, int, float)) and str(value).strip()):
+            problems.append(f"indicators[{i}].value is required and must be a string or a number")
+        if url is not None and not (isinstance(url, str) and url.lower().startswith(("https://", "http://"))):
+            problems.append(f"indicators[{i}].url must be an http(s) link")
+    return problems
 
 
 def http_get_json(url, headers):
