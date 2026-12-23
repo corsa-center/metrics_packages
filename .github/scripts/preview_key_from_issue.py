@@ -34,10 +34,11 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
-from check_package_config import CONFIG_DIR, normalized_repo_url, preview_key_problem, read_quietly  # noqa: E402
-from package_from_issue import Failure, fenced, package_yaml, set_outputs  # noqa: E402
+# The checker comes from corsa-center/metrics, through package_from_issue.
+from package_from_issue import CHECK_SCRIPT, Failure, checker, fenced, package_yaml, set_outputs  # noqa: E402
 
-CHECK_SCRIPT = Path(__file__).parent / "check_package_config.py"
+CONFIG_DIR, normalized_repo_url = checker.CONFIG_DIR, checker.normalized_repo_url
+preview_key_problem, read_quietly = checker.preview_key_problem, checker.read_quietly
 TOP_LEVEL_KEY = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*:")
 # A GitHub login: letters, digits and single hyphens. Bots ("name[bot]") don't match.
 LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
