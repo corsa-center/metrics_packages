@@ -22,6 +22,7 @@ doesn't notify anyone and a link isn't one.
 """
 
 import argparse
+import importlib.util
 import os
 import re
 import subprocess
@@ -30,10 +31,24 @@ from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).parent))
-from check_package_config import CONFIG_DIR, expected_file_name  # noqa: E402
+# The checker lives in corsa-center/metrics, beside the code that reads the
+# keys (corsa-center/metrics#171); the workflows check it out to .metrics/.
+CHECK_SCRIPT = Path(os.environ.get("CHECK_PACKAGE_CONFIG", ".metrics/tools/check_package_config.py"))
 
-CHECK_SCRIPT = Path(__file__).parent / "check_package_config.py"
+
+def load_checker():
+    """The checker's module, from CHECK_SCRIPT."""
+    if not CHECK_SCRIPT.is_file():
+        sys.exit(f"{CHECK_SCRIPT} not found: check out corsa-center/metrics to .metrics/, "
+                 "or set CHECK_PACKAGE_CONFIG to its tools/check_package_config.py")
+    spec = importlib.util.spec_from_file_location("check_package_config", CHECK_SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+checker = load_checker()
+CONFIG_DIR, expected_file_name = checker.CONFIG_DIR, checker.expected_file_name
 # The issue form renders its YAML field as a ```yaml block.
 YAML_BLOCK = re.compile(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
 SAFE_STEM = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")

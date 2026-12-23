@@ -3,9 +3,10 @@
 # The dashboard's "Add a Package" form opens these pull requests from the
 # submitter's fork, so this runs on pull_request (read-only token, no secrets).
 #
-# The checker comes from the pull request's base commit, so changing the
-# checker doesn't change the result. This workflow file still comes from the
-# pull request: a change to anything under .github/ needs a maintainer's eye.
+# The checker comes from corsa-center/metrics' main branch, so a pull request
+# here can't change the checker that judges it. This workflow file still
+# comes from the pull request: a change to anything under .github/ needs a
+# maintainer's eye.
 name: Check package config
 
 on:
@@ -27,6 +28,18 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # The checker lives in corsa-center/metrics, beside the code that
+      # reads the keys (corsa-center/metrics#171). Only that file is
+      # checked out, and nothing in this job can write.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: corsa-center/metrics
+          ref: main
+          path: .metrics
+          sparse-checkout: tools/check_package_config.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
@@ -44,9 +57,8 @@ jobs:
             echo "No package files added or changed."
             exit 0
           fi
-          git show "$BASE_SHA:.github/scripts/check_package_config.py" > "$RUNNER_TEMP/check_package_config.py"
-          python "$RUNNER_TEMP/check_package_config.py" --online --strict "${files[@]}"
+          python .metrics/tools/check_package_config.py --online --strict "${files[@]}"
 
       - name: Check all package files
         if: github.event_name == 'workflow_dispatch'
-        run: python .github/scripts/check_package_config.py --strict
+        run: python .metrics/tools/check_package_config.py --strict

@@ -10,8 +10,11 @@ Use the dashboard's [Add a Package](https://corsa-center.github.io/dashboard/abo
 Use the dashboard's [Add a Package](https://corsa-center.github.io/dashboard/about/add-package/) form, or add a `package_config/<owner>_<repo>.yaml` file by hand, and open a pull request. The [Check package config](.github/workflows/check-package-config.yml) workflow checks the file against the schema below, makes sure the name and repository aren't already listed, and checks that the repository exists and is public. To run the same checks locally:
 
 ```
-python3 .github/scripts/check_package_config.py --online package_config/<owner>_<repo>.yaml
+git clone https://github.com/corsa-center/metrics .metrics
+python3 .metrics/tools/check_package_config.py --online package_config/<owner>_<repo>.yaml
 ```
+
+The checker lives in the [metrics](https://github.com/corsa-center/metrics) repository, beside the code that reads these keys, so the two can't drift apart; this repository's workflows check it out from there. A new key is added there, in `tools/check_package_config.py` and `docs/PACKAGE_CONFIG.md`.
 
 ## Changing a preview password
 
@@ -31,6 +34,7 @@ description: string # optional, if provided will override repository description
 repo_type: github|gitlab # required
 repo_url: string # required
 default_branch: string # optional
+repo_branch: string # optional, the branch the CI/CD check reads runs for, instead of the default branch
 cdash: string # optional, url of cdash dashboard if available
 documentation: string # optional, defaults to repo_url
 homepage: string # optional
