@@ -6,3 +6,4 @@ repo_type: github
 repo_url: "https://github.com/ornl-fusion/xolotl"
 default_branch: "stable"
 primary_language: "Jupyter Notebook"
+mention_context: ["cluster dynamics", "plasma-facing", "tungsten", "helium", "fission gas"]

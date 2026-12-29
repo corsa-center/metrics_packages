@@ -9,3 +9,4 @@ primary_language: "C"
 
 # Optional fields
 spack_package: "darshan-runtime" # the repository also builds darshan-util, the log-analysis tools
+mention_context: ["I/O characterization", "parallel I/O", "HPC I/O", "I/O performance", "I/O behavior", "I/O workloads"]

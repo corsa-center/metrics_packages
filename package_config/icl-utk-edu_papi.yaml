@@ -6,3 +6,4 @@ repo_type: github
 repo_url: "https://github.com/icl-utk-edu/papi"
 default_branch: "master"
 primary_language: "C"
+mention_context: ["hardware counters", "performance counters", "Performance API", "Performance Application Programming Interface"]

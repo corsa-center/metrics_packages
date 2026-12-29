@@ -9,3 +9,4 @@ primary_language: "C++"
 
 # Optional fields
 cdash: "https://open.cdash.org/index.php?project=diy"
+mention_context: ["block-parallel", "data parallelism", "high-performance computing", "in situ visualization"]

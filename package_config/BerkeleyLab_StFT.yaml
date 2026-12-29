@@ -9,3 +9,4 @@ primary_language: "Python"
 
 # Optional fields
 homepage: "https://openreview.net/pdf?id=o9Cb0ri2oW"
+mention_context: ["Spatio-temporal Fourier Transformer", "Spatiotemporal Fourier Transformer"]

@@ -10,3 +10,4 @@ primary_language: "C"
 # Optional fields
 cdash: "https://cdash.hpcvis.com/index.php?project=VisIt"
 homepage: "https://visit.llnl.gov"
+mention_context: ["VTK", "ParaView", "in situ visualization"]

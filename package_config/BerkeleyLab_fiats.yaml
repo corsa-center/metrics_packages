@@ -6,3 +6,4 @@ repo_type: github
 repo_url: "https://github.com/BerkeleyLab/fiats"
 default_branch: "main"
 primary_language: "Fortran"
+mention_context: ["Fortran"]

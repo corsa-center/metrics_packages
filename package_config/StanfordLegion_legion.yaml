@@ -9,3 +9,4 @@ primary_language: "C++"
 
 # Optional fields
 homepage: "https://legion.stanford.edu"
+mention_context: ["logical regions", "task-based", "programming model", "programming system", "runtime system"]
