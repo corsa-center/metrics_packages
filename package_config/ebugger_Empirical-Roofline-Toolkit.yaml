@@ -6,3 +6,7 @@ repo_type: github
 repo_url: "https://github.com/ebugger/Empirical-Roofline-Toolkit"
 default_branch: "master"
 primary_language: "Gnuplot"
+
+# Optional fields
+dois:
+  - "10.1007/978-3-319-17248-4_7"  # Roofline Model Toolkit: A practical tool for architectural and program analysis (PMBS 2014)

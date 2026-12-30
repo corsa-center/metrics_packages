@@ -11,3 +11,6 @@ primary_language: "C++"
 cdash: "https://my.dash.org/index.php?project=AscentParaViewTests"
 homepage: "https://alpine-dav.github.io/ascent/"
 mention_context: ["in situ visualization", "in situ analytics", "VTK-m", "ParaView"]
+dois:
+  - "10.1145/3144769.3144778"  # The ALPINE in situ infrastructure: Ascending from the ashes of Strawman (ISAV 2017)
+  - "10.1007/978-3-030-81627-8_12"  # Ascent: A flyweight in situ library for exascale simulations (2022)

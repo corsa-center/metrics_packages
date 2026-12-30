@@ -10,3 +10,6 @@ primary_language: "C"
 # Optional fields
 spack_package: "darshan-runtime" # the repository also builds darshan-util, the log-analysis tools
 mention_context: ["I/O characterization", "parallel I/O", "HPC I/O", "I/O performance", "I/O behavior", "I/O workloads"]
+dois:
+  - "10.1109/CLUSTR.2009.5289150"  # 24/7 characterization of petascale I/O workloads (CLUSTER 2009)
+  - "10.1145/2027066.2027068"  # Understanding and improving computational science storage access through continuous characterization (ACM TOS 2011)

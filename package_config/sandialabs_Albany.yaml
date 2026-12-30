@@ -10,3 +10,5 @@ primary_language: "C++"
 # Optional fields
 cdash: "https://my.cdash.org/index.php?project=Albany"
 mention_context: ["Trilinos", "Land Ice", "multiphysics", "Kokkos", "ice sheet modeling", "ice sheet model"]
+dois:
+  - "10.1615/IntJMultCompEng.2016017040"  # Albany: Using component-based design to develop a flexible, generic multiphysics analysis code (2016)

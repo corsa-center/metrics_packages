@@ -6,3 +6,9 @@ repo_type: github
 repo_url: "https://github.com/OpenACCUserGroup/OpenACCV-V"
 default_branch: "master"
 primary_language: "Fortran"
+
+# Optional fields
+dois:
+  - "10.1109/WACCPD56842.2022.00006"  # Analysis of validating and verifying OpenACC compilers 3.0 and above (WACCPD 2022)
+  - "10.1007/978-3-319-67630-2_39"  # OpenACC 2.5 validation testsuite targeting multiple architectures (P^3MA 2017)
+  - "10.1109/IPDPSW.2014.158"  # A validation testsuite for OpenACC 1.0 (IPDPSW 2014)

@@ -9,3 +9,6 @@ primary_language: "C"
 
 # Optional fields
 homepage: "http://www.paradyn.org"
+dois:
+  - "10.1177/109434200001400404"  # An API for runtime code patching (IJHPCA 2000)
+  - "10.1145/2024569.2024572"  # Anywhere, any-time binary instrumentation (PASTE 2011)

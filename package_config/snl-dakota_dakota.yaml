@@ -7,3 +7,13 @@ repo_url: "https://github.com/snl-dakota/dakota"
 default_branch: "devel"
 primary_language: "C++"
 mention_context: ["Sandia National Laboratories", "uncertainty quantification", "design optimization", "optimization toolkit"]
+
+# Optional fields
+dois:
+  - "10.2172/1829573"  # Version 6.15 user's manual (2021)
+  - "10.2172/1817318"  # Version 6.13 user's manual (2020)
+  - "10.2172/1630694"  # Version 6.12 user's manual (2020)
+  - "10.2172/1177048"  # Version 6.0 theory manual (2014)
+  - "10.2172/1177077"  # Manual (2014)
+  - "10.2172/991842"  # Version 5.0 user's manual (2010)
+  - "10.2172/800774"  # Version 3.0 user's manual (2002)

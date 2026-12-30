@@ -9,3 +9,5 @@ primary_language: "C"
 
 # Optional fields
 homepage: "https://parallel-netcdf.github.io"
+dois:
+  - "10.1145/1048935.1050189"  # Parallel netCDF: A high-performance scientific I/O interface (SC 2003)

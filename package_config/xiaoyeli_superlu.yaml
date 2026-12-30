@@ -6,3 +6,8 @@ repo_type: github
 repo_url: "https://github.com/xiaoyeli/superlu"
 default_branch: "master"
 primary_language: "C"
+
+# Optional fields
+dois:
+  - "10.1137/S0895479895291765"  # A supernodal approach to sparse partial pivoting (SIMAX 1999)
+  - "10.1145/1089014.1089017"  # An overview of SuperLU: Algorithms, implementation, and user interface (ACM TOMS 2005)

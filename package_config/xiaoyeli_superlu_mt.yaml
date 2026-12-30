@@ -6,3 +6,7 @@ repo_type: github
 repo_url: "https://github.com/xiaoyeli/superlu_mt"
 default_branch: "master"
 primary_language: "C"
+
+# Optional fields
+dois:
+  - "10.1137/S0895479897317685"  # An asynchronous parallel supernodal algorithm for sparse Gaussian elimination (SIMAX 1999)

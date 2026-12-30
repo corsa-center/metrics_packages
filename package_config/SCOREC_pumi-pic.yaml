@@ -11,3 +11,6 @@ primary_language: "C++"
 cdash: "https://my.cdash.org/index.php?project=SCOREC"
 homepage: "https://scorec.github.io/pumi-pic/"
 spack_repo: "https://github.com/SCOREC/scorec-spack-packages.git" # recipe is not in Spack's builtin repository
+dois:
+  - "10.1016/j.jpdc.2021.06.004"  # PUMIPic: A mesh-based approach to unstructured mesh particle-in-cell on GPUs (JPDC 2021)
+  - "10.1109/ScalA49573.2019.00011"  # Towards accelerated unstructured mesh particle-in-cell (ScalA 2019)

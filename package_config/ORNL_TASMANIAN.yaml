@@ -4,3 +4,9 @@ name: "TASMANIAN"
 repo_type: github
 repo_url: "https://github.com/ORNL/TASMANIAN"
 mention_context: ["sparse grid", "sparse grids", "adaptive stochastic modeling"]
+
+# Optional fields
+dois:
+  - "10.1016/j.camwa.2015.12.045"  # A dynamically adaptive sparse grids method for quasi-optimal interpolation of multidimensional functions (2016)
+  - "10.1007/978-3-319-75426-0_8"  # Adaptive sparse grid construction in a context of local anisotropy and multiple hierarchical parents (2018)
+  - "10.11578/dc.20171025.on.1087"  # Tasmanian, the software record at DOE CODE
