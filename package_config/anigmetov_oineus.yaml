@@ -6,8 +6,3 @@ repo_type: github
 repo_url: "https://github.com/anigmetov/oineus"
 default_branch: "master"
 primary_language: "C++"
-
-# Optional fields
-dois:
-  - "10.1145/3350755.3400244"  # Towards lockfree persistent homology (SPAA 2020)
-  - "10.1007/s00454-023-00613-x"  # Topological optimization with big steps (2024)

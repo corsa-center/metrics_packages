@@ -3,7 +3,3 @@ published: true
 name: "ReSolve"
 repo_type: github
 repo_url: "https://github.com/ORNL/ReSolve"
-
-# Optional fields
-dois:
-  - "10.1016/j.ijepes.2023.109517"  # GPU-resident sparse direct linear solvers for alternating current optimal power flow analysis (2023)

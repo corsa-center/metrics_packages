@@ -9,6 +9,3 @@ primary_language: "C"
 
 # Optional fields
 homepage: "https://crpl.cis.udel.edu/ompvvsollve/"
-dois:
-  - "10.1109/P3HPC56579.2022.00017"  # ECP SOLLVE: Validation and verification testsuite status update (P3HPC 2022)
-  - "10.1007/978-3-319-98521-3_6"  # OpenMP 4.5 validation and verification suite for device offload (IWOMP 2018)

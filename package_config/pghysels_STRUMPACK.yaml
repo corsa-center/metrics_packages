@@ -9,6 +9,3 @@ primary_language: "C++"
 
 # Optional fields
 homepage: "http://portal.nersc.gov/project/sparse/strumpack/"
-dois:
-  - "10.1137/15M1010117"  # An efficient multicore implementation of a novel HSS-structured multifrontal solver using randomized sampling (SISC 2016)
-  - "10.1145/2930660"  # A distributed-memory package for dense hierarchically semi-separable matrix computations using randomization (ACM TOMS 2016)

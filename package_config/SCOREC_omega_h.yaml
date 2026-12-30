@@ -10,5 +10,3 @@ primary_language: "C++"
 # Optional fields
 cdash: "https://my.cdash.org/index.php?project=SCOREC"
 homepage: "https://scorec.github.io/omega_h/"
-dois:
-  - "10.13140/RG.2.2.20170.98243"  # Conformal mesh adaptation on heterogeneous supercomputers (Ibanez, PhD thesis, 2016)

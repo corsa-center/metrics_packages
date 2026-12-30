@@ -7,9 +7,3 @@ repo_url: "https://github.com/Shaw-git/CAESAR"
 default_branch: "main"
 primary_language: "Python"
 mention_context: ["scientific data compression", "spatio-temporal scientific data", "error-bounded", "lossy compressors", "learned compression"]
-
-# Optional fields
-dois:
-  - "10.1007/978-981-96-8295-9_27"  # Foundation model for lossy compression of spatiotemporal scientific data (PAKDD 2025)
-  - "10.1145/3712285.3759836"  # Generative latent diffusion for efficient spatiotemporal data reduction (SC 2025)
-  - "10.3390/app15168977"  # CAESAR: A unified framework for foundation and generative models for efficient compression of scientific data (2025)

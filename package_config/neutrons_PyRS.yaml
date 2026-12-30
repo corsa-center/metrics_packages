@@ -10,5 +10,3 @@ primary_language: "Python"
 # Optional fields
 homepage: "https://neutrons-pyrs.readthedocs.io/en/latest/index.html"
 mention_context: ["residual stress", "neutron diffraction", "neutron engineering", "HB2B"]
-dois:
-  - "10.1107/S1600576721010554"  # pyRS: a user-friendly package for the reduction and analysis of neutron diffraction data (J. Appl. Cryst. 2021)

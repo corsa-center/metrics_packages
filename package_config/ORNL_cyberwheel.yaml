@@ -3,8 +3,3 @@ published: true
 name: "cyberwheel"
 repo_type: github
 repo_url: "https://github.com/ORNL/cyberwheel"
-
-# Optional fields
-dois:
-  - "10.1145/3675741.3675752"  # Towards a high fidelity training environment for autonomous cyber defense agents (CSET 2024)
-  - "10.1109/MSEC.2024.3427640"  # The path to autonomous cyberdefense (IEEE Security & Privacy 2024)
