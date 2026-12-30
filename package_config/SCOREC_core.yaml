@@ -10,3 +10,5 @@ primary_language: "C++"
 # Optional fields
 cdash: "https://my.cdash.org/index.php?project=SCOREC"
 homepage: "http://scorec.github.io/core/"
+mention_names: ["PUMI", "SCOREC"]
+mention_context: ["mesh", "meshes", "finite element"]

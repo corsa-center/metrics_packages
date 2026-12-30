@@ -47,6 +47,8 @@ spack_package: string # optional, the Spack package to use when several recipes 
 pypi_package: string # optional, the project's PyPI package, when it is built from somewhere else and doesn't link back to the repository
 related_repositories: # optional, companion repositories (owner/repo) whose contributors count with this one's in Contributor Abandonment Forecasting
   - string
+mention_names: # optional, what papers call the software when that isn't `name`; Informal Mentions counts papers using any of these instead
+  - string
 mention_context: # optional, terms a paper must also contain to count as an Informal Mention, for a name that is also a common word
   - string
 indicators: # optional, the project's own indicators, shown as "reported by the project" rows of a section and never scored

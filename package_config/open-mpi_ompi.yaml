@@ -9,3 +9,4 @@ primary_language: "C"
 
 # Optional fields
 homepage: "https://www.open-mpi.org"
+mention_names: ["Open MPI", "OpenMPI"]

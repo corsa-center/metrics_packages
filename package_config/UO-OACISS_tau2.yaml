@@ -9,3 +9,4 @@ primary_language: "C++"
 
 # Optional fields
 homepage: "http://tau.uoregon.edu"
+mention_names: ["TAU Performance System", "Tuning and Analysis Utilities"]
