@@ -3,3 +3,4 @@ published: true
 name: "TASMANIAN"
 repo_type: github
 repo_url: "https://github.com/ORNL/TASMANIAN"
+mention_context: ["sparse grid", "sparse grids", "adaptive stochastic modeling"]

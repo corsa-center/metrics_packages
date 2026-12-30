@@ -6,3 +6,4 @@ repo_type: github
 repo_url: "https://github.com/Shaw-git/CAESAR"
 default_branch: "main"
 primary_language: "Python"
+mention_context: ["scientific data compression", "spatio-temporal scientific data", "error-bounded", "lossy compressors", "learned compression"]

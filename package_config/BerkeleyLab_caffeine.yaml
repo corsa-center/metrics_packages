@@ -9,3 +9,4 @@ primary_language: "Fortran"
 
 # Optional fields
 homepage: "https://go.lbl.gov/caffeine"
+mention_context: ["coarray", "Fortran compiler", "Fortran compilers", "LLVM Flang", "PRIF"]

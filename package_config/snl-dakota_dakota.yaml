@@ -6,3 +6,4 @@ repo_type: github
 repo_url: "https://github.com/snl-dakota/dakota"
 default_branch: "devel"
 primary_language: "C++"
+mention_context: ["Sandia National Laboratories", "uncertainty quantification", "design optimization", "optimization toolkit"]

@@ -10,3 +10,4 @@ primary_language: "C++"
 # Optional fields
 cdash: "https://my.dash.org/index.php?project=AscentParaViewTests"
 homepage: "https://alpine-dav.github.io/ascent/"
+mention_context: ["in situ visualization", "in situ analytics", "VTK-m", "ParaView"]

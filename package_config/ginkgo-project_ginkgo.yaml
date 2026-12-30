@@ -10,3 +10,4 @@ primary_language: "C++"
 # Optional fields
 cdash: "https://my.cdash.org/index.php?project=Ginkgo%20Project"
 homepage: "https://gko-project.org"
+mention_context: ["linear algebra", "Krylov", "sparse matrix", "linear solvers"]

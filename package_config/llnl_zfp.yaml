@@ -9,3 +9,4 @@ primary_language: "C++"
 
 # Optional fields
 homepage: "http://zfp.llnl.gov"
+mention_context: ["lossy compression", "compressor", "compressors", "data compression", "floating-point", "error-bounded"]

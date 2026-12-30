@@ -9,3 +9,4 @@ primary_language: "C"
 
 # Optional fields
 homepage: "https://argo-aml.readthedocs.io/"
+mention_context: ["explicit memory management", "memory management library", "heterogeneous memory", "complex memory"]

@@ -9,3 +9,4 @@ primary_language: "Python"
 
 # Optional fields
 homepage: "https://neutrons-pyrs.readthedocs.io/en/latest/index.html"
+mention_context: ["residual stress", "neutron diffraction", "neutron engineering", "HB2B"]

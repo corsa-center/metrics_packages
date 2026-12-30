@@ -9,3 +9,4 @@ primary_language: "Python"
 
 # Optional fields
 homepage: "https://pnnl.github.io/neuromancer/"
+mention_context: ["PyTorch", "physics-informed", "differentiable programming", "model predictive control", "constrained optimization"]
